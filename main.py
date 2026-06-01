@@ -63,22 +63,24 @@ RATE_LIMITS = {
 _last_request: Dict[str, float] = {}
 
 
+def _enforce_rate_limit(bucket: str, limit: int, state: Dict[str, float], label: str) -> None:
+    """Raise 429 if requesting too fast for this bucket; otherwise record the request."""
+    now = time.monotonic()
+    last = state.get(bucket)
+    if last is not None:
+        elapsed = now - last
+        if elapsed < limit:
+            wait = round(limit - elapsed, 1)
+            raise HTTPException(
+                status_code=429,
+                detail=f"Rate limited: please wait {wait}s before next {label} (min interval: {limit}s)",
+            )
+    state[bucket] = now
+
+
 def _check_rate_limit(platform: str) -> None:
     """Raise 429 if requesting too fast for this platform."""
-    limit = RATE_LIMITS.get(platform, 5)
-    now = time.monotonic()
-    last = _last_request.get(platform)
-    if last is None:
-        _last_request[platform] = now
-        return
-    elapsed = now - last
-    if elapsed < limit:
-        wait = round(limit - elapsed, 1)
-        raise HTTPException(
-            status_code=429,
-            detail=f"Rate limited: please wait {wait}s before next {platform} request (min interval: {limit}s)",
-        )
-    _last_request[platform] = now
+    _enforce_rate_limit(platform, RATE_LIMITS.get(platform, 5), _last_request, f"{platform} request")
 
 
 # --- LLM provider (global, initialised in lifespan) ---
@@ -265,20 +267,7 @@ _last_extract_request: Dict[str, float] = {}
 
 def _check_extract_rate_limit(backend: str) -> None:
     """Raise 429 if requesting too fast for this extract backend."""
-    limit = EXTRACT_RATE_LIMITS.get(backend, 5)
-    now = time.monotonic()
-    last = _last_extract_request.get(backend)
-    if last is None:
-        _last_extract_request[backend] = now
-        return
-    elapsed = now - last
-    if elapsed < limit:
-        wait = round(limit - elapsed, 1)
-        raise HTTPException(
-            status_code=429,
-            detail=f"Rate limited: please wait {wait}s before next {backend} extract request (min interval: {limit}s)",
-        )
-    _last_extract_request[backend] = now
+    _enforce_rate_limit(backend, EXTRACT_RATE_LIMITS.get(backend, 5), _last_extract_request, f"{backend} extract request")
 
 
 @app.get("/extract")

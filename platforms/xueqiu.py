@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from browser_manager import get_xueqiu_context
+from browser_manager import get_context
 from models import Author, Comment, SocialMediaPost
 from platforms.base import BasePlatform
 from url_parser import extract_xueqiu_post_id
@@ -33,7 +33,7 @@ class XueqiuPlatform(BasePlatform):
         return "xueqiu"
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_xueqiu_context()
+        ctx = await get_context("xueqiu")
 
         post_id = extract_xueqiu_post_id(url)
         if not post_id:
@@ -165,7 +165,7 @@ class XueqiuPlatform(BasePlatform):
 
     async def search(self, query: str, count: int = 5) -> list[dict]:
         """Search Xueqiu posts by keyword. Returns list of result dicts."""
-        ctx = await get_xueqiu_context()
+        ctx = await get_context("xueqiu")
         page = await ctx.new_page()
 
         try:

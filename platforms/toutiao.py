@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timezone
 from typing import List
 
-from browser_manager import get_toutiao_context
+from browser_manager import get_context
 from models import Author, Comment, SocialMediaPost
 from platforms.base import BasePlatform
 from url_parser import extract_toutiao_item_id
@@ -22,7 +22,7 @@ class ToutiaoPlatform(BasePlatform):
         return "toutiao"
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_toutiao_context()
+        ctx = await get_context("toutiao")
 
         item_id = extract_toutiao_item_id(url)
         if not item_id:

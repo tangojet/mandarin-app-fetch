@@ -10,7 +10,7 @@ import shutil
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from browser_manager import get_douyin_context
+from browser_manager import get_context
 from models import Author, Comment, MusicInfo, SocialMediaPost
 from platforms.base import BasePlatform
 from url_parser import extract_douyin_aweme_id
@@ -128,7 +128,7 @@ class DouyinPlatform(BasePlatform):
             return None
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_douyin_context()
+        ctx = await get_context("douyin")
 
         # Resolve short links
         if DOUYIN_SHORTLINK_PREFIX in url:

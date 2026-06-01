@@ -131,6 +131,11 @@ async function main() {
             }
           }
 
+          // Detect empty/shell note (happens when not logged in or 404 redirect)
+          if (!noteData.title && !noteData.desc && (!noteData.user || !noteData.user.nickname)) {
+            return JSON.stringify({error: "empty note data (likely auth required or 404)", url: location.href});
+          }
+
           return JSON.stringify({
             title: noteData.title || "",
             desc: noteData.desc || "",

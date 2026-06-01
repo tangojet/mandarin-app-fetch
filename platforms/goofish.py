@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from models import Author, Comment, SocialMediaPost
-from platforms.base import BasePlatform
+from platforms.base import BasePlatform, is_empty_cdp_result
 
 logger = logging.getLogger("media-fetch-api")
 
@@ -87,6 +87,11 @@ class GoofishPlatform(BasePlatform):
             data = json.loads(stdout.decode())
             if data.get("error"):
                 raise RuntimeError(f"CDP extraction error: {data['error']}")
+
+            # Detect an empty shell (expired session / 404 redirect) before building a post
+            if is_empty_cdp_result(data):
+                logger.warning("goofish-cdp: empty result (likely no Goofish session in Docker browser)")
+                raise RuntimeError("goofish: empty result (session may be expired)")
 
             return SocialMediaPost(
                 platform=data["platform"],

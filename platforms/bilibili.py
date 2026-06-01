@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timezone
 from typing import List
 
-from browser_manager import get_bilibili_context
+from browser_manager import get_context
 from models import Author, Comment, SocialMediaPost
 from platforms.base import BasePlatform
 from url_parser import extract_bilibili_bvid
@@ -23,7 +23,7 @@ class BilibiliPlatform(BasePlatform):
         return "bilibili"
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_bilibili_context()
+        ctx = await get_context("bilibili")
 
         # Resolve short links
         if BILIBILI_SHORTLINK_PREFIX in url:

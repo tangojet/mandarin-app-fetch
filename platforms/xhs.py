@@ -11,9 +11,9 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from urllib.parse import unquote, urlparse, parse_qs
 
-from browser_manager import get_xhs_context
+from browser_manager import get_context
 from models import Author, Comment, SocialMediaPost
-from platforms.base import BasePlatform
+from platforms.base import BasePlatform, is_empty_cdp_result
 from url_parser import extract_xhs_note_id
 
 logger = logging.getLogger("media-fetch-api")
@@ -92,6 +92,11 @@ class XhsPlatform(BasePlatform):
                 logger.warning(f"xhs-cdp: {data['error']}")
                 return None
 
+            # Validate CDP returned meaningful data (not an empty shell from 404/auth redirect)
+            if is_empty_cdp_result(data):
+                logger.warning("xhs-cdp: empty result (likely no XHS session in Docker browser)")
+                return None
+
             return SocialMediaPost(
                 platform=data["platform"],
                 title=data["title"],
@@ -112,7 +117,7 @@ class XhsPlatform(BasePlatform):
             return None
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_xhs_context()
+        ctx = await get_context("xhs")
 
         # Resolve short links using Playwright (xhslink.com uses JS redirects,
         # not HTTP 301/302, so httpx follow_redirects doesn't work)

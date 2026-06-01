@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timezone
 from typing import List
 
-from browser_manager import get_weibo_context
+from browser_manager import get_context
 from models import Author, Comment, SocialMediaPost
 from platforms.base import BasePlatform
 from url_parser import extract_weibo_id
@@ -36,7 +36,7 @@ class WeiboPlatform(BasePlatform):
         return "weibo"
 
     async def fetch(self, url: str, max_comments: int = 10) -> SocialMediaPost:
-        ctx = await get_weibo_context()
+        ctx = await get_context("weibo")
 
         weibo_id = extract_weibo_id(url)
         if not weibo_id:
